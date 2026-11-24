@@ -1,5 +1,8 @@
 
 name: Notes App CI
+env:
+  APP_NAME: Notes-App
+  NODE_ENV: test
 
 on:
   push:
@@ -37,6 +40,10 @@ jobs:
 
       - name: Run tests
         run: npm test
+      - name: Display configuration
+        run: |
+          echo "Application: $APP_NAME"
+          echo "Environment: $NODE_ENV"
   
   syntax-check:
     runs-on: ubuntu-latest
