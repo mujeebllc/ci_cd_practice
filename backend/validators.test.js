@@ -5,7 +5,7 @@ const { validateNote } = require("./validators");
 test("should accept a valid note", () => {
     assert.strictEqual(
         validateNote("My Note", "This is my note"),
-        false
+        true
     );
 });
 
