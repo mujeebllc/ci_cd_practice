@@ -39,7 +39,6 @@ jobs:
         run: npm test
   
   syntax-check:
-    needs: test
     runs-on: ubuntu-latest
 
     steps:
@@ -56,4 +55,11 @@ jobs:
           node --check backend/server.js
           node --check backend/validators.js
           node --check backend/validators.test.js
+  ci-gate:
+    needs: [test, syntax-check]
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Confirm CI checks passed
+        run: echo "All required CI checks passed."
 
