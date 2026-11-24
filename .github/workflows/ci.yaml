@@ -48,6 +48,16 @@ jobs:
         env:
           APP_STAGE: ${{ vars.APP_STAGE }}
         run: echo "Application stage:$APP_STAGE"
+      - name: Verify secret availability
+        env:
+          DEMO_TOKEN: ${{ secrets.DEMO_TOKEN }}
+        run: |
+          if [ -z "$DEMO_TOKEN" ]; then
+            echo "Secret is missing"
+            exit 1
+          fi
+
+          echo "Secret is configured and available"
   
   syntax-check:
     runs-on: ubuntu-latest
