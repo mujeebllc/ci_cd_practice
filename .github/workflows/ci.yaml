@@ -44,6 +44,10 @@ jobs:
         run: |
           echo "Application: $APP_NAME"
           echo "Environment: $NODE_ENV"
+      - name: Display repository variable
+        env:
+          APP_STAGE: ${{ vars.APP_STAGE }}
+        run: echo "Application stage:$APP_STAGE"
   
   syntax-check:
     runs-on: ubuntu-latest
