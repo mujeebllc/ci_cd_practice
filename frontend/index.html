@@ -1,0 +1,124 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notes App</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 700px;
+            margin: 40px auto;
+            padding: 20px;
+            background: #f4f4f4;
+        }
+
+        h1, h2 {
+            color: #333;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            box-sizing: border-box;
+        }
+
+        button {
+            padding: 10px 18px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        .note {
+            background: white;
+            padding: 15px;
+            margin-top: 12px;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>My Notes</h1>
+
+    <h2>Create a Note</h2>
+
+    <input type="text" id="title" placeholder="Enter note title">
+
+    <textarea id="content" placeholder="Write your note"></textarea>
+
+    <button onclick="addNote()">Save Note</button>
+
+    <h2>Saved Notes</h2>
+
+    <div id="notes"></div>
+
+    <script>
+        const API = "http://localhost:5000/api/notes";
+
+        // Load notes from backend
+        async function loadNotes() {
+            const response = await fetch(API);
+            const notes = await response.json();
+
+            const notesDiv = document.getElementById("notes");
+            notesDiv.innerHTML = "";
+
+            notes.forEach(note => {
+                const div = document.createElement("div");
+                div.className = "note";
+
+                const title = document.createElement("h3");
+                title.textContent = note.title;
+
+                const content = document.createElement("p");
+                content.textContent = note.content;
+
+                div.appendChild(title);
+                div.appendChild(content);
+
+                notesDiv.appendChild(div);
+            });
+        }
+
+        // Save a new note
+        async function addNote() {
+            const title = document.getElementById("title").value;
+            const content = document.getElementById("content").value;
+
+            if (!title.trim() || !content.trim()) {
+                alert("Please enter both title and content");
+                return;
+            }
+
+            const response = await fetch(API, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ title, content })
+            });
+
+            if (!response.ok) {
+                alert("Failed to save note");
+                return;
+            }
+
+            document.getElementById("title").value = "";
+            document.getElementById("content").value = "";
+
+            loadNotes();
+        }
+
+        // Load notes when page opens
+        loadNotes();
+    </script>
+
+</body>
+</html>
