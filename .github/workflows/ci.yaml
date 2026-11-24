@@ -39,6 +39,7 @@ jobs:
         run: npm test
   
   syntax-check:
+    needs: test
     runs-on: ubuntu-latest
 
     steps:
