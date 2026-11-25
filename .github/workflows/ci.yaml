@@ -13,11 +13,12 @@ on:
 
   workflow_dispatch:
 
-permissions:
-  contents: read
+permissions: {}
 
 jobs:
   test:
+    permissions:
+      contents: read
     runs-on: ubuntu-latest
 
     defaults:
@@ -60,6 +61,8 @@ jobs:
           echo "Secret is configured and available"
   
   syntax-check:
+    permissions:
+      contents: read
     runs-on: ubuntu-latest
 
     steps:
