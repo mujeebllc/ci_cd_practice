@@ -72,18 +72,6 @@ jobs:
     permissions:
       contents: read
 
-    steps:
-      - name: download artifacts from test job
-        uses: actions/download-artifact@v8
-        with:
-          name: my-artifacts
-      - name: display downloaded artifacts
-        run: |
-          echo "Downloaded artifacts:"
-          ls -l
-          echo "Contents of file1.txt:"
-          cat file1.txt
-          echo "Contents of file2.txt:" 
-          cat file2.txt
+
       
 
