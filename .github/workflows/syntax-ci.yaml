@@ -15,13 +15,12 @@ jobs:
     syntax-check:
         runs-on: ${{inputs.runner}}
         steps:
-            - name: Checkout repository
-              uses: actions/checkout@v4
-            - name: setup node
-              uses: actions/setup-node@v4
-              with:
-                  node-version: 24
-            - name: check syntax
-              run: |
-                  node --check backend/*.js
-            
+          - name: check the repo
+            uses: actions/checkout@v4
+          - name: check
+            uses: ./.github/actions/node-syntax-check
+            with:
+              node-version: '24'
+
+
+          
