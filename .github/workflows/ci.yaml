@@ -67,6 +67,16 @@ jobs:
           fi
 
           echo "Secret is configured and available"
+      - name: error step
+        run: exit 1
+      - name: after error step
+        run: echo "This step runs after the error step, but it will not be executed due to the previous step failing."
+      - name: failure step
+        if: failure()
+        run: echo "This step runs only if the previous steps failed."
+      - name: cleanup step
+        if: always()
+        run: echo "This step runs regardless of the previous steps' success or failure."
   
   syntax-check:
     permissions:
