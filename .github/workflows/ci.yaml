@@ -41,6 +41,8 @@ jobs:
 
       - name: Run tests
         run: npm test
+      - name: Audit dependencies
+        run: npm audit --audit-level=all
       - name: Display configuration
         run: |
           echo "Application: $APP_NAME"
