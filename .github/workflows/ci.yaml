@@ -92,6 +92,18 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      - name: download artifacts from test job
+        uses: actions/download-artifact@v8
+        with:
+          name: my-artifacts
+      - name: display downloaded artifacts
+        run: |
+          echo "Downloaded artifacts:"
+          ls -l
+          echo "Contents of file1.txt:"
+          cat backend/file1.txt
+          echo "Contents of file2.txt:" 
+          cat backend/file2.txt
       - name: Confirm CI checks passed
         run: echo "All required CI checks passed."
 
