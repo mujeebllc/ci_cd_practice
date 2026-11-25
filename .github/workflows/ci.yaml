@@ -18,7 +18,11 @@ permissions: {}
 jobs:
   test:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        os:
+          - ubuntu-24.04
+    runs-on: ${{ matrix.os }}
     permissions:
       contents: read
    
@@ -36,60 +40,37 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 24
-          cache: npm
-          cache-dependency-path: backend/package-lock.json
 
       - name: Install dependencies
         run: npm ci
 
       - name: Run tests
         run: npm test
-      - name: step level if condition
-        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
-        run: echo "This step runs only on push events to the main branch."
+      
       - name: Audit dependencies
         run: npm audit --audit-level=moderate
-      - name:  files for artifacts
-        run: |
-          echo "file 1 content" > file1.txt
-          echo "file 2 content" > file2.txt
-      - name: upload arifacts
-        uses : actions/upload-artifact@v7
-        with:
-          name: my-artifacts
-          path: | 
-            backend/file1.txt
-            backend/file2.txt
-          retention-days: 5
-          if-no-files-found: error
+      
   syntax-check:
     permissions:
       contents: read
     strategy:
       matrix:
         os: 
-          - ubuntu-24.04
-          - ubuntu-26.04
-    runs-on: ${{ matrix.os }}
-        
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 24
-
-      - name: Check JavaScript syntax
-        run: |
-          node --check backend/server.js
-          node --check backend/validators.js
-          node --check backend/validators.test.js
+          - ubuntu-24.04   
+    uses: ./.github/workflows/syntax-ci.yaml
+    with:
+      runner: ${{ matrix.os }}
+      
   ci-gate:
     needs: [test, syntax-check]
-    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        os:
+          - ubuntu-24.04
+
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
 
     steps:
       - name: download artifacts from test job
@@ -104,6 +85,5 @@ jobs:
           cat file1.txt
           echo "Contents of file2.txt:" 
           cat file2.txt
-      - name: Confirm CI checks passed
-        run: echo "All required CI checks passed."
+      
 

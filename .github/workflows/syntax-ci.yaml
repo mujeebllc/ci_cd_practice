@@ -1,0 +1,27 @@
+name: JS Syntax Check
+
+
+
+on:
+    workflow_call:
+      inputs:
+        runner:
+            required: true
+            type: string
+            description: Github-hosted runner label
+
+
+jobs:
+    syntax-check:
+        runs-on: ${{inputs.runner}}
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v4
+            - name: setup node
+              uses: actions/setup-node@v4
+              with:
+                  node-version: 24
+            - name: check syntax
+              run: |
+                  node --check backend/*.js
+            
