@@ -49,35 +49,19 @@ jobs:
         run: echo "This step runs only on push events to the main branch."
       - name: Audit dependencies
         run: npm audit --audit-level=moderate
-      - name: Display configuration
+      - name:  files for artifacts
         run: |
-          echo "Application: $APP_NAME"
-          echo "Environment: $NODE_ENV"
-      - name: Display repository variable
-        env:
-          APP_STAGE: ${{ vars.APP_STAGE }}
-        run: echo "Application stage:$APP_STAGE"
-      - name: Verify secret availability
-        env:
-          DEMO_TOKEN: ${{ secrets.DEMO_TOKEN }}
-        run: |
-          if [ -z "$DEMO_TOKEN" ]; then
-            echo "Secret is missing"
-            exit 1
-          fi
-
-          echo "Secret is configured and available"
-      - name: error step
-        run: exit 1
-      - name: after error step
-        run: echo "This step runs after the error step, but it will not be executed due to the previous step failing."
-      - name: failure step
-        if: failure()
-        run: echo "This step runs only if the previous steps failed."
-      - name: cleanup step
-        if: always()
-        run: echo "This step runs regardless of the previous steps' success or failure."
-  
+          echo "file 1 content" > file1.txt
+          echo "file 2 content" > file2.txt
+      - name: upload arifacts
+        uses : actions/upload-artifact@v7
+        with:
+          name: my-artifacts
+          path: | 
+            backend/file1.txt
+            backend/file2.txt
+          retention-days: 5
+          if-no-files-found: error
   syntax-check:
     permissions:
       contents: read
