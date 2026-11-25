@@ -101,9 +101,9 @@ jobs:
           echo "Downloaded artifacts:"
           ls -l
           echo "Contents of file1.txt:"
-          cat backend/file1.txt
+          cat file1.txt
           echo "Contents of file2.txt:" 
-          cat backend/file2.txt
+          cat file2.txt
       - name: Confirm CI checks passed
         run: echo "All required CI checks passed."
 
