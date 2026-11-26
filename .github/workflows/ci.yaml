@@ -50,6 +50,7 @@ jobs:
       - name: Audit dependencies
         run: npm audit --audit-level=moderate
       
+      
   syntax-check:
     permissions:
       contents: read
@@ -85,11 +86,23 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITLEAKS_ENABLE_COMMENTS: false
+  semgrep_scan:
+    name: code analysis
+    permissions:
+      contents: read
+    runs-on: ubuntu-24-0.4
+    container:
+      image: semgrep/semgrep
+    steps:
+      - name: check the repo
+        uses: actions/checkout@v7
 
+      - name: run semgrep
+        run: semgrep --config-auto 
 
   
   ci-gate:
-    needs: [test, syntax-check, report, secret-scan]
+    needs: [test, syntax-check, report, secret-scan, semgrep_scan]
     strategy:
       matrix:
         os:
