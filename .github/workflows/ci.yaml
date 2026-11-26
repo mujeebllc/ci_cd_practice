@@ -68,6 +68,8 @@ jobs:
     uses: ./.github/workflows/report.yml
     with:
       app_name: Notes-App
+    secrets:
+      demo_token: ${{ secrets.DEMO_TOKEN }}
       
 
 
