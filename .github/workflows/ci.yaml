@@ -60,9 +60,17 @@ jobs:
     uses: ./.github/workflows/syntax-ci.yaml
     with:
       runner: ${{ matrix.os }}
+
+
+  report:
+    uses: ./.github/workflows/report.yml
+    with:
+      app_name: Notes-App
       
+
+
   ci-gate:
-    needs: [test, syntax-check]
+    needs: [test, syntax-check, report]
     strategy:
       matrix:
         os:
@@ -72,8 +80,8 @@ jobs:
     permissions:
       contents: read
     steps:
-      - name: command
-        run: echo "All checks passed. CI gate is clear."
+      - name: display report message
+        run : echo ${{ needs.report.outputs.report_message}}
   
 
 
