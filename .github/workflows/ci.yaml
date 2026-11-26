@@ -98,7 +98,7 @@ jobs:
         uses: actions/checkout@v7
 
       - name: run semgrep
-        run: semgrep --config-auto 
+        run: semgrep --config auto
 
   
   ci-gate:
