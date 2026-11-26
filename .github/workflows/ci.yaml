@@ -70,11 +70,26 @@ jobs:
       app_name: Notes-App
     secrets:
       demo_token: ${{ secrets.DEMO_TOKEN }}
-      
+  secret-scan:
+    name: secret scanning
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    steps:
+      - name: check the repo
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: scan through gitleak
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_ENABLE_COMMENTS: false
 
 
+  
   ci-gate:
-    needs: [test, syntax-check, report]
+    needs: [test, syntax-check, report, secret-scan]
     strategy:
       matrix:
         os:
