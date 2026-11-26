@@ -117,7 +117,7 @@ jobs:
         run : echo ${{ needs.report.outputs.report_message}}
   
 
-  build_push_image:
+  build_push_backend:
     name: build and publish backend image
 
     needs: [ci-gate]
@@ -149,6 +149,68 @@ jobs:
             ghcr.io/${{github.repository_owner}}/notes-backend:sha-${{github.sha}}
           labels:
             org.opencontainers.image.source=https://github.com/${{github.repository}}
+  build_and_push_frontend:
+    name: build and push for frontend
+    needs: [ci-gate]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: check the repo
+        uses: actions/checkout@v6
+      - name: setup docker
+        uses: docker/setup-buildx-action@v4
+      - name: ghcr auth
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{github.actor}}
+          password: ${{secrets.GITHUB_TOKEN}}
+      - name: build and push 
+        uses: docker/build-push-action@v7
+        with:
+          context: 
+            ./frontend
+          push: true
+          tags: |
+           ghcr.io/${{github.repository_owner}}/notes-frontend:latest
+           ghcr.io/${{github.repository_owner}}/notes-frontend:sha-${{github.sha}}
+          labels:
+            org.opencontainers.image.source=https://github.com/${{github.repository}}
+  build_and_push_database:
+    name: build and push for database
+    needs: [ci-gate]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: check the repo
+        uses: actions/checkout@v6
+      - name: setup docker
+        uses: docker/setup-buildx-action@v4
+      - name: ghcr auth
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{github.actor}}
+          password: ${{secrets.GITHUB_TOKEN}}
+      - name: build and push 
+        uses: docker/build-push-action@v7
+        with:
+          context: 
+            ./database
+          push: true
+          tags: |
+           ghcr.io/${{github.repository_owner}}/notes-database:latest
+           ghcr.io/${{github.repository_owner}}/notes-database:sha-${{github.sha}}
+          labels:
+            org.opencontainers.image.source=https://github.com/${{github.repository}}
+
+
 
 
     
