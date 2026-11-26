@@ -1,6 +1,6 @@
 FROM  node:24-alpine
 WORKDIR  /app
-COPY  package.*.json ./
+COPY  package*.json ./
 RUN npm ci --omit=dev
 COPY  --chown=node:node . .
 ENV NOD_ENV=production
