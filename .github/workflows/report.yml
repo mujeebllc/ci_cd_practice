@@ -28,7 +28,7 @@ jobs:
               env:
                 APP_NAME: ${{ inputs.app_name }}
               run : |
-                echo "generate_report=Report for $APP_NAME" >> "$GITHUB_OUTPUT"
+                echo "report_message=Report for $APP_NAME" >> "$GITHUB_OUTPUT"
             - name: verify secret
               env:
                 DEMO_TOKEN: ${{ secrets.demo_token }}

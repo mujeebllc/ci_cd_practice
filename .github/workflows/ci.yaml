@@ -231,7 +231,7 @@ jobs:
       - name: scan with trivy
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
         with:
-          image-ref: ghcr.io/${{github.repository_owner}}/notes-fronted:sha-${{github.sha}}
+          image-ref: ghcr.io/${{github.repository_owner}}/notes-frontend:sha-${{github.sha}}
           format: table
           severity: UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL
           vuln-type: os,library
@@ -272,7 +272,6 @@ jobs:
             ./database
           load: true
           tags: |
-           ghcr.io/${{github.repository_owner}}/notes-database:latest
            ghcr.io/${{github.repository_owner}}/notes-database:sha-${{github.sha}}
           labels:
             org.opencontainers.image.source=https://github.com/${{github.repository}}
@@ -281,7 +280,7 @@ jobs:
         with:
           image-ref: ghcr.io/${{github.repository_owner}}/notes-database
           format: table
-          vuln-type: os,librry
+          vuln-type: os,library
           severity: UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL
           exit-code: '0'
       - name: ghcr auth
@@ -293,8 +292,7 @@ jobs:
       - name: push
         run: |
           image="ghcr.io/${{github.repository_owner}}/notes-database"
-          docker tag "$image:sha-${{github.sha}}"
-          docker tag "$image:latest"
+          docker tag "$image:sha-${{github.sha}}" "$image:latest"
           docker push "$image:sha-${{github.sha}}"
           docker push "$image:latest"
 
