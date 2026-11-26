@@ -24,4 +24,4 @@ jobs:
               env:
                 APP_NAME: ${{ inputs.app_name }}
               run : |
-                echo "generate_report=Report for $APP_NAME" >> "$GITHUB_OUTPUTS"
+                echo "generate_report=Report for $APP_NAME" >> "$GITHUB_OUTPUT"
