@@ -195,7 +195,7 @@ jobs:
           password: ${{secrets.GITHUB_TOKEN}}
       - name: push
         run: |
-          image="ghrc.io/${{github.repository_owner}}/notes-backend"
+          image="ghcr.io/${{github.repository_owner}}/notes-backend"
           docker tag "$image:sha-${{github.sha}}" "$image:latest"
           docker push "$image:sha-${{github.sha}}"
           docker push "$image:latest"
@@ -217,23 +217,37 @@ jobs:
         uses: actions/checkout@v6
       - name: setup docker
         uses: docker/setup-buildx-action@v4
-      - name: ghcr auth
+      
+      - name: build 
+        uses: docker/build-push-action@v7
+        with:
+          context: 
+            ./frontend
+          load: true
+          tags: |
+           ghcr.io/${{github.repository_owner}}/notes-frontend:sha-${{github.sha}}
+          labels:
+            org.opencontainers.image.source=https://github.com/${{github.repository}}
+      - name: scan with trivy
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
+        with:
+          image-ref: ghcr.io/${{github.repository_owner}}/notes-fronted:sha-${{github.sha}}
+          format: table
+          severity: UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL
+          vuln-type: os,library
+          exit-code: '0'
+      - name: docker ghcr auth
         uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{github.actor}}
           password: ${{secrets.GITHUB_TOKEN}}
-      - name: build and push 
-        uses: docker/build-push-action@v7
-        with:
-          context: 
-            ./frontend
-          push: true
-          tags: |
-           ghcr.io/${{github.repository_owner}}/notes-frontend:latest
-           ghcr.io/${{github.repository_owner}}/notes-frontend:sha-${{github.sha}}
-          labels:
-            org.opencontainers.image.source=https://github.com/${{github.repository}}
+      - name: push
+        run: |
+          image="ghcr.io/${{github.repository_owner}}/notes-frontend"
+          docker tag "$image:sha-${{github.sha}}" "$image:latest"
+          docker push "$image:sha-${{github.sha}}"
+          docker push "$image:latest"
   build_and_push_database:
     name: build and push for database
     needs: [ci-gate, changes]
@@ -250,23 +264,39 @@ jobs:
         uses: actions/checkout@v6
       - name: setup docker
         uses: docker/setup-buildx-action@v4
+      
+      - name: build and push 
+        uses: docker/build-push-action@v7
+        with:
+          context: 
+            ./database
+          load: true
+          tags: |
+           ghcr.io/${{github.repository_owner}}/notes-database:latest
+           ghcr.io/${{github.repository_owner}}/notes-database:sha-${{github.sha}}
+          labels:
+            org.opencontainers.image.source=https://github.com/${{github.repository}}
+      - name: scan with trivy
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
+        with:
+          image-ref: ghcr.io/${{github.repository_owner}}/notes-database
+          format: table
+          vuln-type: os,librry
+          severity: UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL
+          exit-code: '0'
       - name: ghcr auth
         uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{github.actor}}
           password: ${{secrets.GITHUB_TOKEN}}
-      - name: build and push 
-        uses: docker/build-push-action@v7
-        with:
-          context: 
-            ./database
-          push: true
-          tags: |
-           ghcr.io/${{github.repository_owner}}/notes-database:latest
-           ghcr.io/${{github.repository_owner}}/notes-database:sha-${{github.sha}}
-          labels:
-            org.opencontainers.image.source=https://github.com/${{github.repository}}
+      - name: push
+        run: |
+          image="ghcr.io/${{github.repository_owner}}/notes-database"
+          docker tag "$image:sha-${{github.sha}}"
+          docker tag "$image:latest"
+          docker push "$image:sha-${{github.sha}}"
+          docker push "$image:latest"
 
 
 
