@@ -153,7 +153,12 @@ jobs:
 
     needs: [ci-gate, changes ]
 
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: |
+      github.event_name == 'push' && 
+      github.ref == 'refs/heads/main' &&
+      needs.changes.outputs.backend == 'true'
+
+    
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -182,8 +187,12 @@ jobs:
             org.opencontainers.image.source=https://github.com/${{github.repository}}
   build_and_push_frontend:
     name: build and push for frontend
-    needs: [ci-gate]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [ci-gate, changes]
+    if: |
+     github.event_name == 'push' &&
+     github.ref == 'refs/heads/main' &&
+     needs.changes.outputs.frontend == 'true'
+        
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -212,8 +221,11 @@ jobs:
             org.opencontainers.image.source=https://github.com/${{github.repository}}
   build_and_push_database:
     name: build and push for database
-    needs: [ci-gate]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [ci-gate, changes]
+    if: |
+     github.event_name == 'push' && 
+     github.ref == 'refs/heads/main' &&
+     needs.changes.outputs.database   == 'true'  
     runs-on: ubuntu-24.04
     permissions:
       contents: read
