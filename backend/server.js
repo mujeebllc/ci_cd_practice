@@ -54,6 +54,39 @@ app.post("/api/notes", (req, res) => {
         }
     );
 });
+// Delete a note
+app.delete("/api/notes/:id", (req, res) => {
+    const id = Number(req.params.id);
+
+    if (!Number.isInteger(id) || id <= 0) {
+        return res.status(400).json({
+            error: "Invalid note ID"
+        });
+    }
+
+    db.query(
+        "DELETE FROM notes WHERE id = ?",
+        [id],
+        (err, result) => {
+            if (err) {
+                return res.status(500).json({
+                    error: "Failed to delete note"
+                });
+            }
+
+            if (result.affectedRows === 0) {
+                return res.status(404).json({
+                    error: "Note not found"
+                });
+            }
+
+            res.status(200).json({
+                message: "Note deleted successfully",
+                id
+            });
+        }
+    );
+});
 
 app.listen(process.env.PORT, () => {
     console.log(`Server running on port ${process.env.PORT}`);
