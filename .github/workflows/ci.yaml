@@ -105,6 +105,7 @@ jobs:
     name: secret scanning
     permissions:
       contents: read
+      pull-requests: read
     runs-on: ubuntu-24.04
     steps:
       - name: check the repo
