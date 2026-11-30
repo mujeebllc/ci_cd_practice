@@ -305,7 +305,7 @@ jobs:
       - name: scan with trivy
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
         with:
-          image-ref: ghcr.io/${{github.repository_owner}}/notes-database
+          image-ref: ghcr.io/${{github.repository_owner}}/notes-database:sha-${{github.sha}}
           format: table
           vuln-type: os,library
           severity: UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL
@@ -313,7 +313,7 @@ jobs:
       - name: sbom
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
         with:
-          image-ref: ghcr.io/${{github.repository_owner}}/notes-database
+          image-ref: ghcr.io/${{github.repository_owner}}/notes-database:sha-${{github.sha}}
           format: cyclonedx
           output: database-sbom.json
           scan-type: image

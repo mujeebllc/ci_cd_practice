@@ -80,10 +80,18 @@
                 const content = document.createElement("p");
                 content.textContent = note.content;
 
-                div.appendChild(title);
-                div.appendChild(content);
+                const deleteButton = document.createElement("button");
+                deleteButton.textContent = "Delete";
 
-                notesDiv.appendChild(div);
+                deleteButton.addEventListener("click", () => {
+                   deleteNote(note.id);
+                });
+
+               div.appendChild(title);
+               div.appendChild(content);
+               div.appendChild(deleteButton);
+
+              notesDiv.appendChild(div);
             });
         }
 
@@ -112,6 +120,18 @@
 
             document.getElementById("title").value = "";
             document.getElementById("content").value = "";
+
+            loadNotes();
+        }
+        async function deleteNote(id) {
+            const response = await fetch(`${API}/${id}`, {
+                method: "DELETE"
+            });
+
+            if (!response.ok) {
+               alert("Failed to delete note");
+               return;
+           }
 
             loadNotes();
         }
