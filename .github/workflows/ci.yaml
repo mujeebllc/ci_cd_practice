@@ -187,6 +187,19 @@ jobs:
           vuln-type: os,library
           severity: UNKNOWN,MEDIUM,LOW,HIGH,CRITICAL
           exit-code: '0'
+      - name: SBOM generation
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
+        with:
+          image-ref: ghcr.io/${{github.repository_owner}}/notes-backend:sha-${{github.sha}}
+          format: cyclonedx
+          output: backend-sbom.json
+          scan-type: image
+          exit-code: '0'
+      - name: upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-sbom
+          path: backend-sbom.json
       - name: docker ghcr auth
         uses: docker/login-action@v4
         with:
@@ -236,6 +249,19 @@ jobs:
           severity: UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL
           vuln-type: os,library
           exit-code: '0'
+      - name: sbom
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
+        with:
+          image-ref: ghcr.io/${{github.repository_owner}}/notes-frontend:sha-${{github.sha}}
+          format: cyclonedx
+          output: frontend-sbom.json
+          scan-type: image
+          exit-code: '0'
+      - name: upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-sbom
+          path: frontend-sbom.json
       - name: docker ghcr auth
         uses: docker/login-action@v4
         with:
@@ -283,6 +309,19 @@ jobs:
           vuln-type: os,library
           severity: UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL
           exit-code: '0'
+      - name: sbom
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
+        with:
+          image-ref: ghcr.io/${{github.repository_owner}}/notes-database
+          format: cyclonedx
+          output: database-sbom.json
+          scan-type: image
+          exit-code: '0'
+      - name: upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: database-sbom
+          path: database-sbom.json
       - name: ghcr auth
         uses: docker/login-action@v4
         with:
