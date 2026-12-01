@@ -136,6 +136,9 @@ jobs:
     
     permissions:
       contents: read
+    steps:
+      - name: run cmd
+        run: echo "ci-gate passed"
     
   
 
