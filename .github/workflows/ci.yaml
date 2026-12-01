@@ -93,14 +93,7 @@ jobs:
       runner: ${{ matrix.os }}
 
 
-  report:
-    permissions:
-      contents: read
-    uses: ./.github/workflows/report.yml
-    with:
-      app_name: Notes-App
-    secrets:
-      demo_token: ${{ secrets.DEMO_TOKEN }}
+  
   secret-scan:
     name: secret scanning
     permissions:
@@ -133,7 +126,7 @@ jobs:
 
   
   ci-gate:
-    needs: [test, syntax-check, report, secret-scan, semgrep_scan]
+    needs: [test, syntax-check, secret-scan, semgrep_scan]
     strategy:
       matrix:
         os:
@@ -143,9 +136,7 @@ jobs:
     
     permissions:
       contents: read
-    steps:
-      - name: display report message
-        run : echo ${{ needs.report.outputs.report_message}}
+    
   
 
   build_push_backend:

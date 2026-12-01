@@ -1,0 +1,23 @@
+
+name: GitOps Authentication Test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-gitops-access:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout application repository
+        uses: actions/checkout@v6
+
+      - name: Test GitOps repository access
+        env:
+          GH_TOKEN: ${{ secrets.GITOPS_TOKEN }}
+        run: |
+          gh api repos/mujeebllc/notes-gitops \
+            --jq '{name: .full_name, private: .private, default_branch: .default_branch}'
