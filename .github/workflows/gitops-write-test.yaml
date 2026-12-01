@@ -1,0 +1,50 @@
+
+name: GitOps Write Access Test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-write-access:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Verify GitOps repository access
+        env:
+          GH_TOKEN: ${{ secrets.GITOPS_TOKEN }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+
+          REPO="mujeebllc/notes-gitops"
+          BRANCH="ci-auth-test-${RUN_ID}"
+          FILE="ci-auth-test-${RUN_ID}.txt"
+
+          echo "Getting GitOps main branch SHA..."
+          BASE_SHA=$(gh api "repos/${REPO}/git/ref/heads/main" --jq '.object.sha')
+
+          echo "Creating temporary branch..."
+          gh api --method POST "repos/${REPO}/git/refs" \
+            -f "ref=refs/heads/${BRANCH}" \
+            -f "sha=${BASE_SHA}"
+
+          echo "Creating harmless test file..."
+          CONTENT=$(printf 'GitOps write permission test\n' | base64 -w 0)
+
+          gh api --method PUT "repos/${REPO}/contents/${FILE}" \
+            -f "message= test: verify GitOps write access" \
+            -f "content=${CONTENT}" \
+            -f "branch=${BRANCH}"
+
+          echo "Opening pull request..."
+          gh pr create \
+            --repo "${REPO}" \
+            --base main \
+            --head "${BRANCH}" \
+            --title "test: verify GitOps write access" \
+            --body "Temporary PR to verify GitHub Actions write access to the GitOps repository."
+
+          echo "Write access test completed."
